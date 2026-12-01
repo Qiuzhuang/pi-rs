@@ -814,13 +814,18 @@ impl Inner {
     }
 
     /// Render session entries to chat. Used for initial load and rebuild after compaction.
-    /// Chat timeline: context entries ordered by branch position (when they happened).
+    /// Chat timeline: the entries the transcript shows, ordered by when they happened.
     ///
-    /// `build_context_entries()` leads with the newest compaction because the model reads
-    /// the checkpoint first. The transcript instead shows each entry where it happened:
-    /// a compaction summary sits between the entries it summarized and the entries after it.
+    /// With `showFullChatHistory` on (default) the transcript is the whole current branch,
+    /// including entries compaction dropped from the model context. System entries render
+    /// nothing, so they are harmless here. With it off, the transcript shows only the active
+    /// context entries (`build_context_entries`), still ordered by branch position instead of
+    /// the model's checkpoint-first order.
     pub(crate) fn build_chat_timeline_entries(&self) -> Vec<SessionEntry> {
         let sm = self.session_manager();
+        if self.settings_manager().get_show_full_chat_history() {
+            return sm.get_branch(None);
+        }
         let mut entries = sm.build_context_entries();
         if !entries.iter().any(|e| matches!(e, SessionEntry::Compaction(_))) {
             return entries;

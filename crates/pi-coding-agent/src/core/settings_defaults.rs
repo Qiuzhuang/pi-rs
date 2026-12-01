@@ -34,6 +34,9 @@ pub mod retry {
 
 pub const HIDE_THINKING_BLOCK: bool = false;
 pub const SHOW_CACHE_MISS_NOTICES: bool = false;
+/// pi-rs only: show every session entry in the chat transcript, including entries
+/// compaction dropped from the model context.
+pub const SHOW_FULL_CHAT_HISTORY: bool = true;
 pub const QUIET_STARTUP: bool = false;
 pub const DEFAULT_PROJECT_TRUST: &str = "ask";
 pub const COLLAPSE_CHANGELOG: bool = false;
@@ -105,6 +108,7 @@ pub fn settings_defaults_json() -> Value {
         },
         "hideThinkingBlock": HIDE_THINKING_BLOCK,
         "showCacheMissNotices": SHOW_CACHE_MISS_NOTICES,
+        "showFullChatHistory": SHOW_FULL_CHAT_HISTORY,
         "quietStartup": QUIET_STARTUP,
         "defaultProjectTrust": DEFAULT_PROJECT_TRUST,
         "collapseChangelog": COLLAPSE_CHANGELOG,

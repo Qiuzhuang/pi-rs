@@ -1647,6 +1647,14 @@ impl SettingsManager {
         })
     }
 
+    /// pi-rs only: show every session entry in the chat transcript, including entries
+    /// compaction dropped from the model context. Enabled by default.
+    pub fn get_show_full_chat_history(&self) -> bool {
+        self.with_settings(|s| {
+            bool_or(present(s, "showFullChatHistory"), defaults::SHOW_FULL_CHAT_HISTORY)
+        })
+    }
+
     pub fn get_external_editor_command(&self) -> String {
         if let Some(configured) = self.get_string("externalEditor")
             && !configured.trim().is_empty()
@@ -1669,6 +1677,10 @@ impl SettingsManager {
 
     pub fn set_show_cache_miss_notices(&self, show: bool) {
         self.set_global_value("showCacheMissNotices", Some(Value::Bool(show)));
+    }
+
+    pub fn set_show_full_chat_history(&self, show: bool) {
+        self.set_global_value("showFullChatHistory", Some(Value::Bool(show)));
     }
 
     pub fn get_shell_path(&self) -> Option<String> {

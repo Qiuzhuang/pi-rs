@@ -256,6 +256,9 @@ pub struct SettingsInput {
     /// Show cache cost and provider recovery notices.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub show_cache_miss_notices: Option<bool>,
+    /// Show every session entry in the chat transcript, including compaction-dropped entries.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub show_full_chat_history: Option<bool>,
     /// Command for Ctrl+G external editor; takes precedence over VISUAL and EDITOR.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub external_editor: Option<String>,
@@ -920,6 +923,9 @@ pub struct Settings {
     /// Show cache cost and provider recovery notices.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub show_cache_miss_notices: Option<bool>,
+    /// Show every session entry in the chat transcript, including compaction-dropped entries.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub show_full_chat_history: Option<bool>,
     /// Command for Ctrl+G external editor; takes precedence over VISUAL and EDITOR.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub external_editor: Option<String>,

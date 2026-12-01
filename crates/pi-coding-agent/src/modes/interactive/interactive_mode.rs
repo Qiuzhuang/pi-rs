@@ -2049,7 +2049,8 @@ impl Inner {
 
     pub(crate) fn render_initial_messages(&self) {
         let sm = self.session_manager();
-        let entries = sm.build_context_entries();
+        // Chat is a timeline: the newest compaction renders where it happened, not at the top.
+        let entries = self.build_chat_timeline_entries();
         self.render_session_entries(&entries, true, true);
         self.render_project_trust_warning_if_needed();
 
@@ -2096,7 +2097,7 @@ impl Inner {
         // chat, and extension status calls could add children into the half-rebuilt container.
         let _ui = pi_tui::ui_lock::lock_ui();
         self.chat_container.clear();
-        let entries = self.session_manager().build_context_entries();
+        let entries = self.build_chat_timeline_entries();
         self.render_session_entries(&entries, false, false);
     }
 

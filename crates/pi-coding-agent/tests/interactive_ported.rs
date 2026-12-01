@@ -907,6 +907,41 @@ async fn renders_each_compaction_cost_after_its_summary() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn chat_timeline_renders_compactions_at_their_branch_positions() {
+    let _lock = LOCK.lock().await;
+    let fx = Fixture::new(FixtureOptions::default()).await;
+    let sm = &fx.harness.session_manager;
+    let user = |text: &str, timestamp: u64| {
+        sm.append_message(
+            pi_agent::types::AgentMessage::from_value(
+                json!({ "role": "user", "content": text, "timestamp": timestamp }),
+            )
+            .unwrap(),
+        )
+        .unwrap()
+    };
+    user("older dropped message", 1);
+    let kept = user("kept boundary message", 2);
+    sm.append_compaction("old summary", Some(&kept), 100, None, None, None).unwrap();
+    user("message after old compaction", 3);
+    sm.append_compaction("latest summary", Some(&kept), 200, None, None, None).unwrap();
+
+    // Chat is a timeline, not the model context list: the newest compaction sits where it
+    // happened (at the leaf), the retained older one stays in the middle, and entries outside
+    // the kept range stay dropped.
+    fx.hooks().rebuild_chat_from_messages();
+    let chat = fx.chat();
+    let position = |needle: &str| chat.find(needle).unwrap_or_else(|| panic!("missing {needle:?}:\n{chat}"));
+    let kept_row = position("kept boundary message");
+    let old_box = position("Compacted from 100 tokens");
+    let after_row = position("message after old compaction");
+    let latest_box = position("Compacted from 200 tokens");
+    assert!(kept_row < old_box && old_box < after_row && after_row < latest_box, "{chat}");
+    assert!(!chat.contains("older dropped message"), "{chat}");
+    fx.cleanup();
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn renders_retained_entries_and_appends_the_latest_summary_cost_at_the_bottom() {
     let _lock = LOCK.lock().await;
     let release = Arc::new(tokio::sync::Notify::new());

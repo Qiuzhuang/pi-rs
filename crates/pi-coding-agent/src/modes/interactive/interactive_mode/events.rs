@@ -28,6 +28,7 @@ use crate::modes::interactive::components::user_message::UserMessageComponent;
 use pi_agent::types::AgentMessage;
 use pi_ai::types::{AssistantContent, StopReason};
 use serde_json::json;
+use std::collections::HashMap;
 
 /// [`ModelPriceSource`] view of the model runtime.
 pub(crate) struct RuntimePrices(pub(crate) Arc<ModelRuntime>);
@@ -813,6 +814,23 @@ impl Inner {
     }
 
     /// Render session entries to chat. Used for initial load and rebuild after compaction.
+    /// Chat timeline: context entries ordered by branch position (when they happened).
+    ///
+    /// `build_context_entries()` leads with the newest compaction because the model reads
+    /// the checkpoint first. The transcript instead shows each entry where it happened:
+    /// a compaction summary sits between the entries it summarized and the entries after it.
+    pub(crate) fn build_chat_timeline_entries(&self) -> Vec<SessionEntry> {
+        let sm = self.session_manager();
+        let mut entries = sm.build_context_entries();
+        if !entries.iter().any(|e| matches!(e, SessionEntry::Compaction(_))) {
+            return entries;
+        }
+        let position: HashMap<String, usize> =
+            sm.get_branch(None).iter().enumerate().map(|(i, e)| (entry_id(e), i)).collect();
+        entries.sort_by_key(|e| position.get(&entry_id(e)).copied().unwrap_or(usize::MAX));
+        entries
+    }
+
     pub(crate) fn render_session_entries(&self, entries: &[SessionEntry], update_footer: bool, populate_history: bool) {
         // Selection coordinates point into the transcript being replaced.
         let ui = self.ui();

@@ -213,11 +213,6 @@
       "description": "Show every session entry in the chat transcript, including entries dropped by compaction. Model context is unchanged.",
       "default": true
     },
-    "editorPromptHint": {
-      "type": "boolean",
-      "description": "Show the prompt hint on the first editor line. Continuation and wrapped lines stay left-aligned.",
-      "default": true
-    },
     "externalEditor": {
       "type": "string",
       "description": "Command for Ctrl+G external editor; takes precedence over VISUAL and EDITOR."

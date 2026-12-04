@@ -25,8 +25,8 @@ pub struct CustomEditorOptions {
     /// Render working, compaction, summarization, and retry status in the editor's top border.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub embed_working_status: Option<bool>,
-    /// Show the "❯ " prompt hint on the first editor line (pi-rs UX setting,
-    /// `editorPromptHint`; on by default).
+    /// Show the "❯ " prompt hint on the first editor line. On by default at this
+    /// layer; an explicit value here (or a JavaScript `promptHint`) overrides it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub prompt_hint: Option<bool>,
 }

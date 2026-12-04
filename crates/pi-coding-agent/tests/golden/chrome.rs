@@ -203,6 +203,8 @@ fn build_editor(input: &Value) -> Built {
         Some(&CustomEditorOptions {
             embed_working_status: Some(b(input, "embed")),
             padding_x: opt_i(input, "paddingX"),
+            // Fixtures come from the stock reference editor, which shows no prompt hint.
+            prompt_hint: Some(false),
             ..Default::default()
         }),
     );
@@ -348,6 +350,8 @@ pub fn build(kind: &str, input: &Value) -> Option<Built> {
                 noop,
                 Some(&ExtensionEditorOptions {
                     description: opt_s(input, "description").map(str::to_string),
+                    // Fixtures come from the stock reference editor, which shows no prompt hint.
+                    prompt_hint: Some(false),
                     ..Default::default()
                 }),
                 Some("vi"),

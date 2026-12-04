@@ -38,7 +38,6 @@ pub const SHOW_CACHE_MISS_NOTICES: bool = false;
 /// compaction dropped from the model context.
 pub const SHOW_FULL_CHAT_HISTORY: bool = true;
 /// pi-rs only: show the "❯ " prompt hint on the first editor line.
-pub const EDITOR_PROMPT_HINT: bool = true;
 pub const QUIET_STARTUP: bool = false;
 pub const DEFAULT_PROJECT_TRUST: &str = "ask";
 pub const COLLAPSE_CHANGELOG: bool = false;
@@ -111,7 +110,6 @@ pub fn settings_defaults_json() -> Value {
         "hideThinkingBlock": HIDE_THINKING_BLOCK,
         "showCacheMissNotices": SHOW_CACHE_MISS_NOTICES,
         "showFullChatHistory": SHOW_FULL_CHAT_HISTORY,
-        "editorPromptHint": EDITOR_PROMPT_HINT,
         "quietStartup": QUIET_STARTUP,
         "defaultProjectTrust": DEFAULT_PROJECT_TRUST,
         "collapseChangelog": COLLAPSE_CHANGELOG,

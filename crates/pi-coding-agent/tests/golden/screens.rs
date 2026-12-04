@@ -56,7 +56,7 @@ async fn capture(input: &Value, theme_name: &str) -> Vec<String> {
 
     // Fixtures come from the stock reference: keep pi-rs-only editor UX (the "❯" prompt
     // hint) off so the startup editor matches the recorded screens byte for byte.
-    let mut settings = json!({ "theme": theme_name, "editorPromptHint": false });
+    let mut settings = json!({ "theme": theme_name });
     for (k, v) in input["settings"].as_object().unwrap() {
         settings[k] = v.clone();
     }
@@ -88,6 +88,7 @@ async fn capture(input: &Value, theme_name: &str) -> Vec<String> {
         runtime,
         Some(&InteractiveModeOptions {
             terminal: Some(Arc::new(terminal.clone()) as Arc<dyn Terminal>),
+            prompt_hint: Some(false),
             ..Default::default()
         }),
     );

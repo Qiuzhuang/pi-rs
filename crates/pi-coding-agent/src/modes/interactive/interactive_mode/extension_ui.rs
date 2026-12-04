@@ -1215,7 +1215,6 @@ impl Inner {
             Arc::new(move || f.finish(None))
         };
         let external = self.settings_manager().get_external_editor_command();
-        let hint = self.settings_manager().get_editor_prompt_hint();
         let editor = Arc::new(ExtensionEditorComponent::new(
             self.ui(),
             self.keybindings.clone(),
@@ -1227,7 +1226,7 @@ impl Inner {
                 padding_x: None,
                 autocomplete_max_visible: None,
                 description: None,
-                prompt_hint: Some(hint),
+                prompt_hint: None,
             }),
             Some(&external),
         ));

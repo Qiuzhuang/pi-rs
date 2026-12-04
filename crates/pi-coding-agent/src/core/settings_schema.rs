@@ -259,9 +259,6 @@ pub struct SettingsInput {
     /// Show every session entry in the chat transcript, including compaction-dropped entries.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub show_full_chat_history: Option<bool>,
-    /// Show the "❯ " prompt hint on the first editor line.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub editor_prompt_hint: Option<bool>,
     /// Command for Ctrl+G external editor; takes precedence over VISUAL and EDITOR.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub external_editor: Option<String>,
@@ -929,9 +926,6 @@ pub struct Settings {
     /// Show every session entry in the chat transcript, including compaction-dropped entries.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub show_full_chat_history: Option<bool>,
-    /// Show the "❯ " prompt hint on the first editor line.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub editor_prompt_hint: Option<bool>,
     /// Command for Ctrl+G external editor; takes precedence over VISUAL and EDITOR.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub external_editor: Option<String>,

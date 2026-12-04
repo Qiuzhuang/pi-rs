@@ -465,6 +465,9 @@ pub struct InteractiveModeOptions {
     pub verbose: Option<bool>,
     /// TUI layout mode.
     pub tui_mode: Option<TuiMode>,
+    /// Override the default "❯" editor prompt hint for this invocation. The golden screens
+    /// set this to `false` so chrome fixtures stay byte-identical to stock TypeScript pi.
+    pub prompt_hint: Option<bool>,
     /// Initial interactive theme setting for this invocation.
     pub initial_theme_setting: Option<String>,
     /// Terminal implementation. Defaults to the current process terminal.
@@ -725,7 +728,7 @@ impl Inner {
                     padding_x: Some(settings.get_editor_padding_x()),
                     autocomplete_max_visible: Some(settings.get_autocomplete_max_visible()),
                     embed_working_status: Some(true),
-                    prompt_hint: Some(settings.get_editor_prompt_hint()),
+                    prompt_hint: options.prompt_hint,
                 }),
             ));
             let editor_container = Container::new_ref();

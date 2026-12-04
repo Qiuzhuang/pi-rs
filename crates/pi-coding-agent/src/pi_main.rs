@@ -1278,6 +1278,7 @@ pub async fn main(args: &[String], options: Option<&MainOptions>) -> anyhow::Res
                     initial_messages: Some(parsed.messages.clone()),
                     verbose: parsed.verbose,
                     tui_mode: parsed.tui_mode,
+                    prompt_hint: None,
                     initial_theme_setting: parsed.use_theme.clone(),
                     terminal: None,
                 }),

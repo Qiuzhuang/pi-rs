@@ -25,6 +25,10 @@ pub struct CustomEditorOptions {
     /// Render working, compaction, summarization, and retry status in the editor's top border.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub embed_working_status: Option<bool>,
+    /// Show the "❯ " prompt hint on the first editor line (pi-rs UX setting,
+    /// `editorPromptHint`; on by default).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub prompt_hint: Option<bool>,
 }
 
 type Handler = Arc<dyn Fn() + Send + Sync>;
@@ -114,6 +118,7 @@ impl CustomEditor {
         let editor_options = EditorOptions {
             padding_x: options.and_then(|o| o.padding_x).map(|p| p.max(0) as usize),
             autocomplete_max_visible: options.and_then(|o| o.autocomplete_max_visible).map(|p| p.max(0) as usize),
+            prompt_hint: options.and_then(|o| o.prompt_hint),
         };
         let editor = Editor::new(&tui, (*theme).clone(), editor_options);
         let embed_working_status = options.and_then(|o| o.embed_working_status).unwrap_or(false);

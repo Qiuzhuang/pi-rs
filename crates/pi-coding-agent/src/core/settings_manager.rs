@@ -1655,6 +1655,13 @@ impl SettingsManager {
         })
     }
 
+    /// pi-rs only: show the "❯ " prompt hint on the first editor line. Enabled by default.
+    pub fn get_editor_prompt_hint(&self) -> bool {
+        self.with_settings(|s| {
+            bool_or(present(s, "editorPromptHint"), defaults::EDITOR_PROMPT_HINT)
+        })
+    }
+
     pub fn get_external_editor_command(&self) -> String {
         if let Some(configured) = self.get_string("externalEditor")
             && !configured.trim().is_empty()
@@ -1681,6 +1688,10 @@ impl SettingsManager {
 
     pub fn set_show_full_chat_history(&self, show: bool) {
         self.set_global_value("showFullChatHistory", Some(Value::Bool(show)));
+    }
+
+    pub fn set_editor_prompt_hint(&self, show: bool) {
+        self.set_global_value("editorPromptHint", Some(Value::Bool(show)));
     }
 
     pub fn get_shell_path(&self) -> Option<String> {

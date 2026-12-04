@@ -54,7 +54,9 @@ async fn capture(input: &Value, theme_name: &str) -> Vec<String> {
         std::env::set_var("PI_SKIP_VERSION_CHECK", "1");
     }
 
-    let mut settings = json!({ "theme": theme_name });
+    // Fixtures come from the stock reference: keep pi-rs-only editor UX (the "❯" prompt
+    // hint) off so the startup editor matches the recorded screens byte for byte.
+    let mut settings = json!({ "theme": theme_name, "editorPromptHint": false });
     for (k, v) in input["settings"].as_object().unwrap() {
         settings[k] = v.clone();
     }

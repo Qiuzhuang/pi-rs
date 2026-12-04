@@ -725,6 +725,7 @@ impl Inner {
                     padding_x: Some(settings.get_editor_padding_x()),
                     autocomplete_max_visible: Some(settings.get_autocomplete_max_visible()),
                     embed_working_status: Some(true),
+                    prompt_hint: Some(settings.get_editor_prompt_hint()),
                 }),
             ));
             let editor_container = Container::new_ref();

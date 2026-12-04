@@ -22,7 +22,7 @@ fn editor_matches_typescript_reference() {
         let editor = Editor::new(
             &h.tui,
             chalk::editor_theme(),
-            EditorOptions { padding_x: Some(padding_x), autocomplete_max_visible: None },
+            EditorOptions { padding_x: Some(padding_x), autocomplete_max_visible: None, prompt_hint: Some(false) },
         );
         editor.set_focused(case["focused"].as_bool().unwrap());
         for entry in case["history"].as_array().unwrap() {

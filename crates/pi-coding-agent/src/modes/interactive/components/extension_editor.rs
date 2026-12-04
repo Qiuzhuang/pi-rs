@@ -29,6 +29,10 @@ pub struct ExtensionEditorOptions {
     pub autocomplete_max_visible: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
+    /// Show the "❯ " prompt hint on the first editor line (pi-rs UX setting,
+    /// `editorPromptHint`; on by default in app dialogs).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub prompt_hint: Option<bool>,
 }
 
 /// Run a future to completion in the background: on the current tokio runtime, or on a thread
@@ -83,6 +87,7 @@ impl ExtensionEditorComponent {
         let editor_options = EditorOptions {
             padding_x: options.and_then(|o| o.padding_x).map(|p| p.max(0) as usize),
             autocomplete_max_visible: options.and_then(|o| o.autocomplete_max_visible).map(|p| p.max(0) as usize),
+            prompt_hint: options.and_then(|o| o.prompt_hint),
         };
         let t = theme();
         let container = Container::new();

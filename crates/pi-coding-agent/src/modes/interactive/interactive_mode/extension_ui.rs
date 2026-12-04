@@ -14,7 +14,7 @@ use crate::core::extensions::types::{
     Unsubscribe, WidgetContent, WidgetPlacement,
 };
 use crate::core::session_cwd::{MissingSessionCwdError, format_missing_session_cwd_prompt};
-use crate::modes::interactive::components::extension_editor::ExtensionEditorComponent;
+use crate::modes::interactive::components::extension_editor::{ExtensionEditorComponent, ExtensionEditorOptions};
 use crate::modes::interactive::components::extension_input::{ExtensionInputComponent, ExtensionInputOptions};
 use crate::modes::interactive::components::extension_selector::{ExtensionSelectorComponent, ExtensionSelectorOptions};
 use crate::modes::interactive::model_search::{ModelSearchItem, get_model_search_text};
@@ -1215,6 +1215,7 @@ impl Inner {
             Arc::new(move || f.finish(None))
         };
         let external = self.settings_manager().get_external_editor_command();
+        let hint = self.settings_manager().get_editor_prompt_hint();
         let editor = Arc::new(ExtensionEditorComponent::new(
             self.ui(),
             self.keybindings.clone(),
@@ -1222,7 +1223,12 @@ impl Inner {
             prefill,
             on_submit,
             on_cancel,
-            None,
+            Some(&ExtensionEditorOptions {
+                padding_x: None,
+                autocomplete_max_visible: None,
+                description: None,
+                prompt_hint: Some(hint),
+            }),
             Some(&external),
         ));
         let id = self.push_extension_dialog(

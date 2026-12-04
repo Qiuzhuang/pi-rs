@@ -234,7 +234,12 @@ pub struct EditorTheme {
 pub struct EditorOptions {
     pub padding_x: Option<usize>,
     pub autocomplete_max_visible: Option<usize>,
+    /// Show a "❯ " prompt hint on the first editor line. Continuation and wrapped lines
+    /// stay left-aligned. Disabled by default, like the TypeScript reference editor.
+    pub prompt_hint: Option<bool>,
 }
+
+const PROMPT_HINT: &str = "❯ ";
 
 const ATTACHMENT_AUTOCOMPLETE_DEBOUNCE_MS: u64 = 20;
 const DEFAULT_TRIGGER_CHARACTERS: [&str; 2] = ["@", "#"];
@@ -400,6 +405,7 @@ struct Inner {
     state: EditorState,
     focused: bool,
     padding_x: usize,
+    prompt_hint: bool,
     last_width: usize,
     rendered_visible_line_count: usize,
     rendered_autocomplete_height: usize,
@@ -474,6 +480,7 @@ impl Editor {
                 state: EditorState::default(),
                 focused: false,
                 padding_x: options.padding_x.unwrap_or(0),
+                prompt_hint: options.prompt_hint.unwrap_or(false),
                 last_width: 80,
                 rendered_visible_line_count: 1,
                 rendered_autocomplete_height: 0,
@@ -2169,7 +2176,8 @@ impl Component for Editor {
             let max_padding = width.saturating_sub(1) / 2;
             let padding_x = s.padding_x.min(max_padding);
             let content_width = width.saturating_sub(padding_x * 2).max(1);
-            let layout_width = content_width.saturating_sub(if padding_x > 0 { 0 } else { 1 }).max(1);
+            let hint_width = if s.prompt_hint { visible_width(PROMPT_HINT) } else { 0 };
+            let layout_width = content_width.saturating_sub(if padding_x > 0 { 0 } else { 1 }).saturating_sub(hint_width).max(1);
             s.last_width = layout_width;
             let layout_lines = Self::layout_text(&s, layout_width);
             let max_visible = ((rows as f64 * 0.3).floor() as usize).max(5);
@@ -2191,7 +2199,10 @@ impl Component for Editor {
             let top = if s.scroll_offset > 0 { create_scroll_border("↑", s.scroll_offset, width) } else { "─".repeat(width) };
             result.push(top);
             let marker = if s.focused { CURSOR_MARKER } else { "" };
-            for ll in visible {
+            for (visible_index, ll) in visible.iter().enumerate() {
+                // Same rule as the reference patch: the hint marks the very first editor
+                // line only. Scrolled views and wrapped continuations show no hint.
+                let line_prefix = if hint_width > 0 && s.scroll_offset + visible_index == 0 { PROMPT_HINT } else { "" };
                 let mut display = ll.text.clone();
                 let mut line_width = visible_width(&ll.text);
                 let mut cursor_in_padding = false;
@@ -2212,9 +2223,9 @@ impl Component for Editor {
                         }
                     }
                 }
-                let padding = " ".repeat(content_width.saturating_sub(line_width));
+                let padding = " ".repeat(content_width.saturating_sub(line_width).saturating_sub(hint_width));
                 let line_right = if cursor_in_padding { &right[1..] } else { &right[..] };
-                result.push(format!("{left}{display}{padding}{line_right}"));
+                result.push(format!("{left}{line_prefix}{display}{padding}{line_right}"));
             }
             let below = layout_lines.len() - (s.scroll_offset + visible.len());
             let bottom = if below > 0 { create_scroll_border("↓", below, width) } else { "─".repeat(width) };
@@ -2275,7 +2286,8 @@ impl Component for Editor {
             let logical = s.state.lines[vl.logical_line].clone();
             let chunk_end = (vl.start_col + vl.length).min(logical.len());
             let chunk = &logical[vl.start_col..chunk_end];
-            let target_column = (event.x - padding_x).max(0) as usize;
+            let hint_offset = if s.prompt_hint && vl_index == 0 { visible_width(PROMPT_HINT) as i64 } else { 0 };
+            let target_column = (event.x - padding_x - hint_offset).max(0) as usize;
             let mut visible_column = 0;
             let mut target_index = chunk.len();
             let mut last_grapheme_index = 0;

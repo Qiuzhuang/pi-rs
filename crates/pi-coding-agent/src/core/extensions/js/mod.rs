@@ -240,6 +240,9 @@ pub(crate) struct Bridge {
     pub(crate) ext_runtime_ids: Mutex<HashMap<usize, u64>>,
     /// Package managers created from JavaScript (`new DefaultPackageManager()`).
     pub(crate) package_managers: Registry<Arc<crate::core::package_manager::DefaultPackageManager>>,
+    /// The host settings manager last handed to JavaScript (`settings_id`), used for
+    /// host-consistent defaults on components created from JavaScript.
+    pub(crate) host_settings: Mutex<Option<Arc<crate::core::settings_manager::SettingsManager>>>,
     /// Unregisters the JavaScript session-resource cleanup (`registerSessionResourceCleanup`).
     session_cleanup: Mutex<Option<Box<dyn FnOnce() + Send + Sync>>>,
     /// Ordered executor for UI calls made from JS (see [`Bridge::ui_dispatch`]).
@@ -653,6 +656,7 @@ impl JsExtensionHost {
             ext_runtimes: Registry::new(),
             ext_runtime_ids: Mutex::new(HashMap::new()),
             package_managers: Registry::new(),
+            host_settings: Mutex::new(None),
             session_cleanup: Mutex::new(None),
             ui_tx: Mutex::new(ui_tx),
         });

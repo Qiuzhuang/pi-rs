@@ -1859,9 +1859,6 @@ fn keybindings_call(bridge: &Arc<Bridge>, payload: &Value) -> anyhow::Result<Val
     })
 }
 
-/// Editor prompt hint for components created from JavaScript: an explicit `promptHint`
-/// option wins; otherwise the component layer default (on) applies.
-
 fn rust_component_new(bridge: &Arc<Bridge>, payload: &Value) -> anyhow::Result<Value> {
     let kind = str_arg(payload, "kind");
     let options = &payload["options"];

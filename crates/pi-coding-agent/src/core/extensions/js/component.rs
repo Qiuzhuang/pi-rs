@@ -1860,10 +1860,7 @@ fn keybindings_call(bridge: &Arc<Bridge>, payload: &Value) -> anyhow::Result<Val
 }
 
 /// Editor prompt hint for components created from JavaScript: an explicit `promptHint`
-/// option wins; otherwise the host settings manager (`editorPromptHint`) decides.
-fn editor_prompt_hint(bridge: &Arc<Bridge>, options: &Value) -> Option<bool> {
-    options["promptHint"].as_bool().or_else(|| bridge.host_settings.lock().as_ref().map(|s| s.get_editor_prompt_hint()))
-}
+/// option wins; otherwise the component layer default (on) applies.
 
 fn rust_component_new(bridge: &Arc<Bridge>, payload: &Value) -> anyhow::Result<Value> {
     let kind = str_arg(payload, "kind");
@@ -1893,14 +1890,14 @@ fn rust_component_new(bridge: &Arc<Bridge>, payload: &Value) -> anyhow::Result<V
                     padding_x: options["paddingX"].as_i64(),
                     autocomplete_max_visible: options["autocompleteMaxVisible"].as_i64(),
                     embed_working_status: options["embedWorkingStatus"].as_bool(),
-                    prompt_hint: editor_prompt_hint(bridge, options),
+                    prompt_hint: options["promptHint"].as_bool(),
                 };
                 RustComp::CustomEditor(Arc::new(CustomEditor::new(tui, Arc::new(editor_theme), keybindings, Some(&custom_options))))
             } else {
                 let editor_options = EditorOptions {
                     padding_x: options["paddingX"].as_u64().map(|v| v as usize),
                     autocomplete_max_visible: options["autocompleteMaxVisible"].as_u64().map(|v| v as usize),
-                    prompt_hint: editor_prompt_hint(bridge, options),
+                    prompt_hint: Some(options["promptHint"].as_bool().unwrap_or(true)),
                 };
                 RustComp::Editor(Editor::new(&tui, editor_theme, editor_options))
             }

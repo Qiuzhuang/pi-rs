@@ -118,7 +118,9 @@ impl CustomEditor {
         let editor_options = EditorOptions {
             padding_x: options.and_then(|o| o.padding_x).map(|p| p.max(0) as usize),
             autocomplete_max_visible: options.and_then(|o| o.autocomplete_max_visible).map(|p| p.max(0) as usize),
-            prompt_hint: options.and_then(|o| o.prompt_hint),
+            // Product default: every app-level editor shows the "❯" hint unless explicitly
+            // disabled (settings `editorPromptHint`, or a JavaScript `promptHint: false`).
+            prompt_hint: Some(options.and_then(|o| o.prompt_hint).unwrap_or(true)),
         };
         let editor = Editor::new(&tui, (*theme).clone(), editor_options);
         let embed_working_status = options.and_then(|o| o.embed_working_status).unwrap_or(false);

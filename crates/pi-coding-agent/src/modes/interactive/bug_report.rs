@@ -355,7 +355,6 @@ async fn input(context: &BugReportContext, title: &str, description: &str, initi
         Arc::new(move || finish(None))
     };
     let external = context.session.settings_manager().get_external_editor_command();
-    let hint = context.session.settings_manager().get_editor_prompt_hint();
     let component = Arc::new(ExtensionEditorComponent::new(
         context.ui.clone(),
         context.keybindings.clone(),
@@ -367,7 +366,7 @@ async fn input(context: &BugReportContext, title: &str, description: &str, initi
             padding_x: None,
             autocomplete_max_visible: None,
             description: Some(description.to_string()),
-            prompt_hint: Some(hint),
+            prompt_hint: None,
         }),
         Some(&external),
     ));

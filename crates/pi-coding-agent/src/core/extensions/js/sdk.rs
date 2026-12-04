@@ -940,7 +940,6 @@ fn settings_id(bridge: &Bridge, settings: &Arc<SettingsManager>) -> u64 {
     }
     let id = bridge.settings_managers.insert(settings.clone());
     ids.insert(key, id);
-    *bridge.host_settings.lock() = Some(settings.clone());
     id
 }
 

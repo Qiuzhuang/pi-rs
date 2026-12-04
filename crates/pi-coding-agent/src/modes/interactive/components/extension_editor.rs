@@ -87,7 +87,7 @@ impl ExtensionEditorComponent {
         let editor_options = EditorOptions {
             padding_x: options.and_then(|o| o.padding_x).map(|p| p.max(0) as usize),
             autocomplete_max_visible: options.and_then(|o| o.autocomplete_max_visible).map(|p| p.max(0) as usize),
-            prompt_hint: options.and_then(|o| o.prompt_hint),
+            prompt_hint: Some(options.and_then(|o| o.prompt_hint).unwrap_or(true)),
         };
         let t = theme();
         let container = Container::new();

@@ -420,6 +420,32 @@ fn keeps_cursor_when_overlay_ends_directly_left_of_it() {
 }
 
 #[test]
+fn unchanged_frame_writes_nothing_to_the_terminal() {
+    let h = Harness::with_options(20, 5, pi_tui::tui::TuiOptions { show_hardware_cursor: Some(true), ..Default::default() });
+    let base = TestComponent::new(&[]);
+    base.set_owned(vec![format!("ab{CURSOR_MARKER}{}cd", render_fake_cursor("c"))]);
+    h.add(base.clone());
+    h.tui.start();
+    h.wait_for_render();
+    assert!(h.terminal.get_writes().ends_with("\x1b[3G"), "{:?}", h.terminal.get_writes());
+    h.terminal.clear_writes();
+    // A render tick on an unchanged screen must be silent: no cursor repositioning.
+    h.tui.request_render(false);
+    h.wait_for_render();
+    assert_eq!(h.terminal.get_writes(), "", "an unchanged frame must write nothing");
+    // A changed frame still renders and repositions the cursor.
+    base.set_owned(vec![format!("ab{CURSOR_MARKER}{}def", render_fake_cursor("c"))]);
+    h.tui.request_render(false);
+    h.wait_for_render();
+    assert!(h.terminal.get_writes().contains("def"), "{:?}", h.terminal.get_writes());
+    h.terminal.clear_writes();
+    h.tui.request_render(false);
+    h.wait_for_render();
+    assert_eq!(h.terminal.get_writes(), "", "an unchanged frame after a change must write nothing");
+    h.tui.stop(Default::default());
+}
+
+#[test]
 fn fake_cursor_reverse_video_and_hardware_cursor() {
     use pi_tui::components::input::Input;
     let h = Harness::new(20, 5);

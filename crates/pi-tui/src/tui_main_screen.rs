@@ -128,6 +128,11 @@ pub(crate) struct MainRenderState {
     previous_height: i64,
     cursor_row: i64,
     hardware_cursor_row: i64,
+    /// Column the hardware cursor was last positioned at. None = unknown: a text write
+    /// moved the real cursor to an untracked column.
+    hardware_cursor_col: Option<i64>,
+    /// Last known hardware-cursor visibility. None = unknown.
+    hardware_cursor_shown: Option<bool>,
     max_lines_rendered: i64,
     previous_viewport_top: i64,
 }
@@ -222,6 +227,8 @@ impl Tui {
         s.previous_height = state.previous_height;
         s.cursor_row = state.cursor_row;
         s.hardware_cursor_row = state.hardware_cursor_row;
+        s.hardware_cursor_col = None;
+        s.hardware_cursor_shown = None;
         s.max_lines_rendered = state.max_lines_rendered;
         s.previous_viewport_top = state.previous_viewport_top;
     }
@@ -233,6 +240,8 @@ impl Tui {
         s.previous_height = -1;
         s.cursor_row = 0;
         s.hardware_cursor_row = 0;
+        s.hardware_cursor_col = None;
+        s.hardware_cursor_shown = None;
         s.max_lines_rendered = 0;
         s.previous_viewport_top = 0;
     }
@@ -297,11 +306,26 @@ impl Tui {
     fn position_hardware_cursor(&self, s: &mut MainRenderState, cursor_pos: Option<(usize, usize)>, total_lines: usize) {
         let terminal = self.terminal();
         let Some((row, col)) = cursor_pos.filter(|_| total_lines > 0) else {
-            terminal.hide_cursor();
+            // A hidden cursor stays hidden: skip the redundant sequence. Terminals read
+            // per-frame output as activity and keep tab indicators spinning.
+            if s.hardware_cursor_shown != Some(false) {
+                terminal.hide_cursor();
+                s.hardware_cursor_shown = Some(false);
+            }
             return;
         };
         let target_row = (row as i64).clamp(0, total_lines as i64 - 1);
         let target_col = col as i64;
+        let show = self.get_show_hardware_cursor();
+        // A frame that wrote no text leaves the hardware cursor exactly where the last
+        // positioning call put it. Skip the redundant sequence then: a periodic render
+        // tick on an unchanged screen would otherwise emit pty output every tick.
+        if s.hardware_cursor_row == target_row
+            && s.hardware_cursor_col == Some(target_col)
+            && s.hardware_cursor_shown == Some(show)
+        {
+            return;
+        }
         let row_delta = target_row - s.hardware_cursor_row;
         let mut buffer = String::new();
         if row_delta > 0 {
@@ -312,11 +336,13 @@ impl Tui {
         buffer.push_str(&format!("\x1b[{}G", target_col + 1));
         terminal.write(&buffer);
         s.hardware_cursor_row = target_row;
-        if self.get_show_hardware_cursor() {
+        s.hardware_cursor_col = Some(target_col);
+        if show {
             terminal.show_cursor();
         } else {
             terminal.hide_cursor();
         }
+        s.hardware_cursor_shown = Some(show);
     }
 
     fn log_redraw(&self, reason: &str, prev: usize, new: usize, height: usize) {
@@ -409,6 +435,9 @@ impl Tui {
             output.flush();
             s.cursor_row = (new_lines.len() as i64 - 1).max(0);
             s.hardware_cursor_row = s.cursor_row;
+            // The text write moved the real cursor to an untracked column.
+            // Visibility is unaffected by text, so keep tracking it.
+            s.hardware_cursor_col = None;
             if clear {
                 s.max_lines_rendered = new_lines.len() as i64;
             } else {
@@ -541,6 +570,8 @@ impl Tui {
                 output.flush();
                 s.cursor_row = target_row;
                 s.hardware_cursor_row = target_row;
+                // The clear sequences moved the real cursor to an untracked column.
+                s.hardware_cursor_col = None;
             }
             self.position_hardware_cursor(&mut s, cursor_pos, new_lines.len());
             s.previous_kitty_image_ids = collect_kitty_image_ids(&new_lines);
@@ -706,6 +737,8 @@ impl Tui {
 
         s.cursor_row = (new_lines.len() as i64 - 1).max(0);
         s.hardware_cursor_row = final_cursor_row;
+        // The diff write moved the real cursor to an untracked column.
+        s.hardware_cursor_col = None;
         s.max_lines_rendered = s.max_lines_rendered.max(new_lines.len() as i64);
         s.previous_viewport_top = prev_viewport_top.max(final_cursor_row - h + 1);
         self.position_hardware_cursor(&mut s, cursor_pos, new_lines.len());

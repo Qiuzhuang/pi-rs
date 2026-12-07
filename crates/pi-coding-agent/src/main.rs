@@ -1,5 +1,12 @@
 //! The `pi` binary (port of `packages/coding-agent/src/cli.ts`).
 
+// jemalloc: the process resumes large JSONL histories and runs long-lived tokio sessions, which
+// fragments glibc arenas and ratchets RSS up. jemalloc returns memory steadily and handles the
+// small-allocation churn of session reloads better. The glibc tuning in `utils::memory` stays as
+// a no-op fallback for non-glibc targets; jemalloc ignores `mallopt`/`malloc_trim`.
+#[global_allocator]
+static ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
+
 fn main() {
     pi_coding_agent::utils::memory::configure_allocator();
     // `child_process.fork()` in extensions re-executes this binary as a Node-like script runner.
